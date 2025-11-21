@@ -1,0 +1,46 @@
+import time
+import smtplib
+from email.mime.text import MIMEText
+
+# ---------- SETTINGS ----------
+POWER_THRESHOLD = 500  # watts
+CHECK_INTERVAL = 60     # seconds
+
+EMAIL_FROM = "your_email@example.com"
+EMAIL_TO = "target_email@example.com"
+SMTP_SERVER = "smtp.example.com"
+SMTP_USER = "your_email@example.com"
+SMTP_PASS = "your_password"
+
+# ---------- SIMULATED POWER SENSOR ----------
+def get_current_power_usage():
+    """Replace this with real sensor/API code."""
+    import random
+    return random.randint(100, 1000)
+
+# ---------- EMAIL NOTIFICATION ----------
+def send_notification(power):
+    msg = MIMEText(f"Eco Power Alert!\nCurrent usage: {power} W")
+    msg["Subject"] = "Eco Power Notification"
+    msg["From"] = EMAIL_FROM
+    msg["To"] = EMAIL_TO
+
+    with smtplib.SMTP_SSL(SMTP_SERVER) as server:
+        server.login(SMTP_USER, SMTP_PASS)
+        server.sendmail(EMAIL_FROM, [EMAIL_TO], msg.as_string())
+
+    print("Notification sent!")
+
+# ---------- MAIN LOOP ----------
+def run_monitor():
+    while True:
+        power = get_current_power_usage()
+        print(f"Power usage: {power} W")
+
+        if power > POWER_THRESHOLD:
+            send_notification(power)
+
+        time.sleep(CHECK_INTERVAL)
+
+if __name__ == "__main__":
+    run_monitor()
